@@ -220,10 +220,17 @@ async function runTestAndPlay() {
           break;
         case 'proxy':
           logConsole('Case 5: Redirecting request to local Node.js backend proxy.', 'success');
-          request.uris = ['/api/license-proxy'];
-          request.headers['X-Proxy-Origin'] = 'https://example.com';
           break;
       }
+
+      // IMPORTANT: The browser will NOT let JavaScript set Origin, Referer,
+      // User-Agent, or Sec-Fetch-* headers. To send the exact headers you want,
+      // the request must be made by the Node server, not the browser. So we
+      // ALWAYS route the license request through the local proxy, regardless of
+      // which test case is selected. The proxy (server.js) then sends the exact
+      // header set to license.vdocipher.com.
+      request.uris = ['/api/license-proxy'];
+      logConsole('Routing license request through local Node proxy so exact headers are sent to VdoCipher.', 'system');
 
       // Add VdoCipher tokens/IDs if present in fields
       if (assetId) {
