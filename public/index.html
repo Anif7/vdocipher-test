@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Local test application to investigate Shaka Player DRM Origin header spoofing and browser security restrictions.">
+  <title>Shaka Player DRM Origin Header Test</title>
+  
+  <!-- Typography: Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Shaka Player CDN (Fixed exact version: v4.3.5) -->
+  <!-- Note to User: These versions are pinned for stability and security. Update as needed. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.3.5/controls.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.3.5/shaka-player.compiled.js"></script>
+
+  <!-- Local Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-icon">🛡️</span>
+        <h1>DRM Origin Header Spoofing Test</h1>
+      </div>
+      <p class="subtitle">Investigate browser-enforced Forbidden Header restrictions in Shaka Player license requests</p>
+    </header>
+
+    <main class="app-content">
+      <!-- Configuration Panel -->
+      <section class="panel config-panel">
+        <h2>1. Test Configuration</h2>
+        <form id="config-form" onsubmit="return false;">
+          <div class="form-group">
+            <label for="manifest-url">Manifest URL (.mpd)</label>
+            <input type="url" id="manifest-url" placeholder="https://..." required>
+          </div>
+
+          <div class="form-group">
+            <label for="license-url">VdoCipher License URL</label>
+            <input type="url" id="license-url" placeholder="https://license.videocipher.com/..." required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="asset-id">Asset ID (Optional)</label>
+              <input type="text" id="asset-id" placeholder="e.g. 12345a6789b">
+            </div>
+
+            <div class="form-group">
+              <label for="access-token">Access Token (Optional)</label>
+              <input type="text" id="access-token" placeholder="e.g. eyJhbGciOi...">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>2. Choose Test Case</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="test-case" value="normal" checked>
+                <div class="radio-card">
+                  <span class="case-num">Case 1</span>
+                  <span class="case-title">Normal Flow</span>
+                  <span class="case-desc">Default browser behavior (No Origin override)</span>
+                </div>
+              </label>
+
+              <label class="radio-label">
+                <input type="radio" name="test-case" value="whitelisted">
+                <div class="radio-card">
+                  <span class="case-num">Case 2</span>
+                  <span class="case-title">Spoof Whitelisted</span>
+                  <span class="case-desc">Set Origin to <code>https://example.com</code></span>
+                </div>
+              </label>
+
+              <label class="radio-label">
+                <input type="radio" name="test-case" value="non-whitelisted">
+                <div class="radio-card">
+                  <span class="case-num">Case 3</span>
+                  <span class="case-title">Spoof Non-Whitelisted</span>
+                  <span class="case-desc">Set Origin to <code>https://test.com</code></span>
+                </div>
+              </label>
+
+              <label class="radio-label">
+                <input type="radio" name="test-case" value="remove">
+                <div class="radio-card">
+                  <span class="case-num">Case 4</span>
+                  <span class="case-title">Remove Origin</span>
+                  <span class="case-desc">Attempt to delete Origin from headers object</span>
+                </div>
+              </label>
+
+              <label class="radio-label">
+                <input type="radio" name="test-case" value="proxy">
+                <div class="radio-card">
+                  <span class="case-num">Case 5</span>
+                  <span class="case-title">Backend Proxy Bypass</span>
+                  <span class="case-desc">Route request through local backend to spoof Origin (Plays Video!)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" id="btn-prepopulate" class="btn btn-secondary">Prepopulate Mock Data</button>
+            <button type="button" id="btn-play" class="btn btn-primary">Run Test & Play</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Player & Live Debugger Panel -->
+      <div class="right-stack">
+        <!-- Player Container -->
+        <section class="panel player-panel">
+          <h2>Video Player</h2>
+          <div class="video-container" id="video-container">
+            <video id="video-element" controls autoplay></video>
+          </div>
+        </section>
+
+        <!-- Live Log / Console Panel -->
+        <section class="panel console-panel">
+          <div class="console-header">
+            <h2>JavaScript Request Log</h2>
+            <button id="btn-clear-console" class="btn btn-text">Clear Console</button>
+          </div>
+          <div id="debug-console" class="console-body">
+            <div class="log-line system">[System] Logger initialized. Ready to execute tests.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>💡 <strong>Note:</strong> Open Chrome DevTools (F12) -> <strong>Network tab</strong> to inspect the actual headers leaving the browser.</p>
+    </footer>
+  </div>
+
+  <!-- Local Application JS -->
+  <script src="app.js"></script>
+</body>
+</html>
